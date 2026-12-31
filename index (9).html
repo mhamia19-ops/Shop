@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elitech</title>
+<meta name="claude:search" content="Elitech is a tech shop in Arabic and French selling phones, PCs and accessories, with remote software repair. Visitors fill a cart with delivery fees and order by WhatsApp or phone.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark;--bg:#060a1f;--card:#0e1636cc;--ink:#e8f6ff;--line:#26d9ff55;--acc:#26d9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
+main,header{max-width:960px;margin:auto;padding:12px 16px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header b{font-size:1.7rem;font-weight:800;margin-inline-end:auto}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+body{min-height:100vh;background-image:linear-gradient(#26d9ff12 1px,transparent 1px),linear-gradient(90deg,#26d9ff12 1px,transparent 1px),radial-gradient(circle at 80% 0,#6b2cff55,transparent 55%);background-size:36px 36px,36px 36px,100% 100%}
+button{cursor:pointer;font-weight:600}.p{background:linear-gradient(100deg,#26d9ff,#a26bff);border:0;color:#050817;box-shadow:0 0 16px #26d9ff66}
+header b{color:var(--acc);letter-spacing:3px;text-shadow:0 0 18px #26d9ff}h1{text-shadow:0 0 24px #a26bff}
+.grid .box{clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);transition:background .2s}.grid .box:hover{background:#18265c}
+input,select{width:100%;margin-bottom:8px}input[type=radio]{width:auto}
+h1{font-size:1.6rem;line-height:1.4;margin:16px 0}h2{margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box img{width:100%;aspect-ratio:1;object-fit:contain}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
+[hidden]{display:none!important}
+.call{position:fixed;bottom:0;left:16px;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0a8f4a;color:#fff;padding:12px 20px;border-radius:40px;text-decoration:none;font-weight:800}
+footer{height:90px}
+</style></head><body>
+<header><b dir="ltr">Elitech</b><button id="lang"></button><button id="cartBtn" class="p"></button><button id="adminBtn" data-t="admin"></button></header>
+<main>
+<section id="shop">
+<h1 data-t="hero"></h1>
+<div class="row" style="justify-content:start;flex-wrap:wrap" id="cats"></div>
+<div class="grid" id="list"></div>
+<h2 data-t="srv"></h2>
+<div class="box"><p data-t="srvTxt"></p><a id="srvLink" target="_blank" rel="noopener"><button class="p" data-t="srvBtn"></button></a></div>
+</section>
+<section id="cart" hidden>
+<h2 data-t="cart"></h2><div id="items"></div>
+<div class="box">
+<label class="row" style="justify-content:start"><input type="radio" name="ship" value="450" checked><span data-t="office"></span></label>
+<label class="row" style="justify-content:start"><input type="radio" name="ship" value="700"><span data-t="home"></span></label>
+<div id="totals"></div>
+<input id="cn" data-p="name"><input id="cp" type="tel" data-p="phone"><input id="ca" data-p="addr">
+<button class="p" id="order" data-t="order"></button><p id="done" role="status"></p>
+</div>
+</section>
+<section id="admin" hidden>
+<h2 data-t="admin"></h2>
+<div class="box" id="login"><input id="em" type="email" placeholder="Email" dir="ltr"><input id="pw" type="password" placeholder="Password" dir="ltr"><button class="p" id="in">OK</button><p id="lmsg" role="status"></p></div>
+<div id="panel" hidden><button id="out">⎋</button>
+<h2 data-t="orders"></h2><button id="ref" data-t="refresh"></button><div id="olist"></div>
+<div class="row"><input id="np" type="password" data-p="newpw" autocomplete="new-password"><button id="chg">OK</button></div><p id="pmsg" role="status"></p>
+<div class="box">
+<input id="an" data-p="pname"><input id="ap" type="number" min="0" data-p="price"><select id="ac"></select>
+<input id="af" type="file" accept="image/*">
+<button class="p" id="save" data-t="save"></button> <button id="reset" data-t="cancel"></button>
+<p id="msg" role="status"></p>
+</div><div id="alist"></div></div>
+</section>
+<footer></footer>
+</main>
+<a class="call" href="tel:0559096105">📞 <span data-t="call"></span></a>
+<script>
+const T={
+ar:{orders:"الطلبات",refresh:"تحديث",noorders:"لا توجد طلبات",newpw:"كلمة مرور جديدة (8 أحرف على الأقل)",sent:"تم استلام طلبك. سنتصل بك.",hero:"هواتف وحواسيب وإكسسوارات، مع إصلاح البرامج عن بعد",admin:"لوحة التحكم",srv:"خدمة الإصلاح عن بعد",srvTxt:"مشاكل النظام، الفيروسات، تثبيت البرامج والإعدادات. نصلحها ونحن على اتصال معك.",srvBtn:"اطلب المساعدة عبر واتساب",cart:"السلة",office:"التوصيل إلى المكتب (450 دج)",home:"التوصيل إلى المنزل (700 دج)",name:"الاسم الكامل",phone:"رقم الهاتف",addr:"الولاية والعنوان",order:"أكد الطلب",pname:"اسم المنتج",price:"السعر (دج)",save:"حفظ المنتج",cancel:"إلغاء",call:"اتصل بنا",add:"أضف إلى السلة",empty:"لا توجد منتجات بعد",ecart:"السلة فارغة",sub:"المنتجات",ship:"التوصيل",total:"المجموع",cur:"دج",all:"الكل",phones:"هواتف",pcs:"حواسيب",acc:"إكسسوارات",edit:"تعديل",del:"حذف",sure:"تأكيد الحذف",ok:"تم الحفظ",err:"تعذر الحفظ. تأكد من الصلاحيات وحاول مجددا.",need:"أدخل الاسم والسعر",fill:"املأ الاسم والهاتف والعنوان",wait:"جار الحفظ…"},
+fr:{orders:"Commandes",refresh:"Actualiser",noorders:"Aucune commande",newpw:"Nouveau mot de passe (8 caractères min.)",sent:"Commande reçue. Nous vous appellerons.",hero:"Téléphones, PC et accessoires, avec dépannage logiciel à distance",admin:"Administration",srv:"Dépannage à distance",srvTxt:"Problèmes système, virus, installation et configuration de logiciels. Nous réglons ça avec vous à distance.",srvBtn:"Demander de l’aide sur WhatsApp",cart:"Panier",office:"Livraison au bureau (450 DA)",home:"Livraison à domicile (700 DA)",name:"Nom complet",phone:"Téléphone",addr:"Wilaya et adresse",order:"Confirmer la commande",pname:"Nom du produit",price:"Prix (DA)",save:"Enregistrer le produit",cancel:"Annuler",call:"Appelez-nous",add:"Ajouter au panier",empty:"Aucun produit pour le moment",ecart:"Votre panier est vide",sub:"Produits",ship:"Livraison",total:"Total",cur:"DA",all:"Tout",phones:"Téléphones",pcs:"PC",acc:"Accessoires",edit:"Modifier",del:"Supprimer",sure:"Confirmer",ok:"Enregistré",err:"Échec. Vérifiez vos droits et réessayez.",need:"Saisissez le nom et le prix",fill:"Remplissez nom, téléphone et adresse",wait:"Enregistrement…"}};
+const $=s=>document.querySelector(s),wa="https://wa.me/213559096105?text=";
+let L="ar",cat="all",view="shop",products=[],cart={},editing=null;
+try{L=localStorage.L||"ar";cart=JSON.parse(localStorage.cart||"{}")}catch(e){}
+const t=k=>T[L][k],money=n=>n.toLocaleString("fr-DZ")+" "+t("cur");
+function el(tag,text,fn,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;return e}
+function pic(p){const i=el("img");i.alt=p.name;if(p.img)i.src=sb.storage.from("elitech").getPublicUrl(p.img).data.publicUrl;return i}
+function qty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<1)delete cart[id];render()}
+function render(){
+document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+["shop","cart","admin"].forEach(v=>$("#"+v).hidden=v!=view);
+$("#lang").textContent=L=="ar"?"Français":"العربية";
+const mine=products.filter(p=>cart[p.id]),n=mine.reduce((s,p)=>s+cart[p.id],0);
+$("#cartBtn").textContent=view=="shop"?"🛒 "+t("cart")+" ("+n+")":(L=="ar"?"المتجر":"Boutique");
+$("#cats").replaceChildren(...["all","phones","pcs","acc"].map(c=>el("button",t(c),()=>{cat=c;render()},c==cat?"p":"")));
+const shown=products.filter(p=>cat=="all"||p.cat==cat);
+$("#list").replaceChildren(...shown.map(p=>{const d=el("div",null,null,"box");d.append(pic(p),el("div",p.name),el("b",money(p.price)),el("br"),el("button",t("add"),()=>qty(p.id,1),"p"));return d}));
+if(!shown.length)$("#list").append(el("p",t("empty")));
+$("#items").replaceChildren(...mine.map(p=>{const d=el("div",null,null,"row box"),c=el("span");c.append(el("button","−",()=>qty(p.id,-1))," "+cart[p.id]+" ",el("button","+",()=>qty(p.id,1)));d.append(el("span",p.name+" · "+money(p.price)),c);return d}));
+if(!n)$("#items").append(el("p",t("ecart")));
+const sub=mine.reduce((s,p)=>s+p.price*cart[p.id],0),ship=n?+$("[name=ship]:checked").value:0;
+$("#totals").replaceChildren(...[["sub",sub],["ship",ship],["total",sub+ship]].map(([k,v])=>{const d=el("div",null,null,"row");d.append(el("span",t(k)),el("b",money(v)));return d}));
+$("#order").hidden=!n;
+$("#srvLink").href=wa+encodeURIComponent("Elitech: "+t("srv"));
+if($("#ac").dataset.l!=L){const v=$("#ac").value;$("#ac").replaceChildren(...["phones","pcs","acc"].map(c=>{const o=el("option",t(c));o.value=c;return o}));$("#ac").dataset.l=L;if(v)$("#ac").value=v}
+$("#alist").replaceChildren(...products.map(p=>{const d=el("div",null,null,"row box"),b=el("span"),x=el("button",t("del"),async()=>{if(x.textContent!=t("sure")){x.textContent=t("sure");return}const {data,error}=await sb.from("elitech_products").delete().eq("id",p.id).select();if(error||!data.length){$("#msg").textContent=t("err");return}if(p.img)await sb.storage.from("elitech").remove([p.img]);load()});b.append(el("button",t("edit"),()=>{editing=p;$("#an").value=p.name;$("#ap").value=p.price;$("#ac").value=p.cat}),x);d.append(el("span",p.name+" · "+money(p.price)),b);return d}));
+try{localStorage.L=L;localStorage.cart=JSON.stringify(cart)}catch(e){}
+}
+function clearForm(){editing=null;$("#an").value=$("#ap").value=$("#af").value=""}
+$("#reset").onclick=clearForm;
+$("#lang").onclick=()=>{L=L=="ar"?"fr":"ar";render()};
+$("#cartBtn").onclick=()=>{view=view=="shop"?"cart":"shop";render()};
+$("#adminBtn").onclick=()=>{view="admin";render()};
+document.querySelectorAll("[name=ship]").forEach(r=>r.onchange=render);
+$("#order").onclick=async()=>{const [name,phone,address]=["#cn","#cp","#ca"].map(i=>$(i).value.trim());
+if(!name||phone.length<6||!address){alertBox(t("fill"));return}
+$("#order").disabled=true;alertBox(t("wait"));
+const items=products.filter(p=>cart[p.id]).map(p=>({id:p.id,qty:Math.min(cart[p.id],100)}));
+const {error}=await sb.from("elitech_orders").insert({name,phone,address,items,ship:$("[name=ship]:checked").value=="700"?"home":"office"});
+$("#order").disabled=false;
+if(error){alertBox(t("err"));return}
+alertBox("");cart={};render();$("#done").textContent=t("sent")};
+function alertBox(m){let a=$("#warn");if(!a){a=el("p");a.id="warn";$("#order").before(a)}a.textContent=m}
+$("#save").onclick=async()=>{const name=$("#an").value.trim(),price=+$("#ap").value,m=$("#msg");
+if(!name||!(price>0)){m.textContent=t("need");return}
+$("#save").disabled=true;m.textContent=t("wait");
+try{const f=$("#af").files[0];let img=editing?.img||"";if(f){const path=crypto.randomUUID()+"."+f.type.split("/")[1];const u=await sb.storage.from("elitech").upload(path,f);if(u.error)throw u.error;img=path}
+const data={name,price,img,cat:$("#ac").value};
+const q=sb.from("elitech_products"),res=await(editing?q.update(data).eq("id",editing.id):q.insert(data)).select();if(res.error||!res.data.length)throw res.error;load();
+clearForm();m.textContent=t("ok")}catch(e){m.textContent=t("err")}
+$("#save").disabled=false};
+const sb=supabase.createClient("https://cuctsokaivauyulgpvfg.supabase.co","sb_publishable_nX7iYihEuJgJcqeZaxE7-g_KIgW81wL");
+async function load(){const {data,error}=await sb.from("elitech_products").select("*").order("created_at",{ascending:false});if(!error){products=data;render()}}
+$("#in").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});$("#lmsg").textContent=error?error.message:""};
+$("#out").onclick=()=>sb.auth.signOut();
+async function orders(){const {data,error}=await sb.from("elitech_orders").select("*").order("created_at",{ascending:false});
+if(error){$("#olist").replaceChildren(el("p",error.message));return}
+$("#olist").replaceChildren(...data.map(o=>{const d=el("div",null,null,"box"),tel=el("a",o.phone);tel.href="tel:"+o.phone.replace(/[^+\d]/g,"");tel.dir="ltr";tel.style.color="var(--acc)";
+const x=el("button",t("del"),async()=>{if(x.textContent!=t("sure")){x.textContent=t("sure");return}await sb.from("elitech_orders").delete().eq("id",o.id);orders()});
+d.append(el("b",o.name),el("br"),tel,el("div",o.address),...o.items.map(i=>el("div",i.qty+" × "+i.name+" · "+money(i.price*i.qty))),el("div",t(o.ship)),el("b",t("total")+": "+money(o.total)),el("div",new Date(o.created_at).toLocaleString("fr-DZ")),x);return d}));
+if(!data.length)$("#olist").append(el("p",t("noorders")))}
+$("#ref").onclick=orders;$("#adminBtn").addEventListener("click",orders);$("#lang").addEventListener("click",()=>{if(!$("#panel").hidden)orders()});
+$("#chg").onclick=async()=>{const password=$("#np").value;if(password.length<8){$("#pmsg").textContent=t("newpw");return}const {error}=await sb.auth.updateUser({password});$("#pmsg").textContent=error?error.message:t("ok");if(!error)$("#np").value=""};
+sb.auth.onAuthStateChange((e,session)=>{$("#login").hidden=!!session;$("#panel").hidden=!session;if(session)setTimeout(orders);else $("#olist").replaceChildren()});
+render();load();
+</script></body></html>
